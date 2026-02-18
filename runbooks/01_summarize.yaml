@@ -1,0 +1,37 @@
+# =============================================================================
+# Runbook: Summarize Text
+# Pattern: prompt (single LLM call — no tools)
+# =============================================================================
+#
+# Use case: Condense a long piece of text into concise bullet points.
+# This is the simplest pattern — a well-crafted system prompt + user message.
+#
+# Run:
+#   python runner.py runbooks/01_summarize.yaml \
+#     --input text="$(cat my_article.txt)"
+# =============================================================================
+
+name: Summarize Text
+description: Condenses a long text into 5 concise bullet points.
+pattern: prompt
+model: claude-opus-4-6
+
+system: |
+  You are an expert summarizer. Your summaries are:
+  - Accurate: every bullet reflects what was actually said.
+  - Concise: each bullet is one sentence, under 20 words.
+  - Structured: ordered from most to least important.
+  Never add information not present in the source text.
+
+prompt: |
+  Summarize the following text into exactly 5 bullet points.
+  Return only the bullet list — no preamble, no conclusion.
+
+  TEXT:
+  {{text}}
+
+inputs:
+  - name: text
+    type: string
+    description: The text to summarize.
+    required: true

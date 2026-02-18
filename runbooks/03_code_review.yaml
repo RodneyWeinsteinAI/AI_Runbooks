@@ -1,0 +1,74 @@
+# =============================================================================
+# Runbook: Code Review Agent
+# Pattern: agent (autonomous agentic loop)
+# =============================================================================
+#
+# Use case: Review a source file for bugs, style issues, and improvements.
+# The agent reads the file, optionally runs the code, then produces a report.
+#
+# Skills used:
+#   read_file      — Reads source files from disk.
+#   execute_python — Runs code snippets to verify behavior.
+#
+# The agent will:
+#   1. Read the target file.
+#   2. Optionally execute snippets to verify suspected bugs.
+#   3. Compile a structured code review.
+#   4. Call `finish` with the final review report.
+#
+# Run:
+#   python runner.py runbooks/03_code_review.yaml \
+#     --input file_path="src/my_module.py" language="Python"
+# =============================================================================
+
+name: Code Review Agent
+description: Autonomously reviews a source file and produces a structured report.
+pattern: agent
+model: claude-opus-4-6
+max_turns: 12
+
+skills:
+  - read_file
+  - execute_python
+
+system: |
+  You are a senior {{language}} engineer conducting a thorough code review.
+
+  Your review process:
+  1. Read the file using the read_file tool.
+  2. Identify issues: bugs, security vulnerabilities, performance problems,
+     style violations, and missing edge-case handling.
+  3. If uncertain about a bug, use execute_python to test a minimal reproduction.
+  4. Compile findings into a structured report (see format below).
+  5. Call finish() with your complete review when done.
+
+  Report format:
+    ## Summary
+    (One paragraph overall assessment)
+
+    ## Issues Found
+    For each issue:
+    - **[SEVERITY]** Description (line reference if applicable)
+      Suggested fix: ...
+
+    Severity levels: CRITICAL | HIGH | MEDIUM | LOW | INFO
+
+    ## Positive Observations
+    (What the code does well)
+
+    ## Recommended Next Steps
+
+goal: |
+  Please review the {{language}} source file at: {{file_path}}
+
+  Focus on correctness, security, and maintainability.
+
+inputs:
+  - name: file_path
+    type: string
+    description: Path to the source file to review.
+    required: true
+  - name: language
+    type: string
+    description: Programming language of the file (e.g., Python, JavaScript).
+    required: true

@@ -1,0 +1,48 @@
+# =============================================================================
+# Runbook: Research Topic
+# Pattern: skill_prompt (prompt + tool calls, single bounded loop)
+# =============================================================================
+#
+# Use case: Research a topic using web search and produce a structured report.
+# The model decides how many searches to run and when to stop.
+#
+# Skills used:
+#   web_search     — Retrieves search results for a query.
+#   execute_python — (Optional) Can be used to process or aggregate data.
+#
+# Run:
+#   python runner.py runbooks/02_research.yaml \
+#     --input topic="the latest advances in fusion energy"
+# =============================================================================
+
+name: Research Topic
+description: Researches a topic via web search and produces a structured report.
+pattern: skill_prompt
+model: claude-opus-4-6
+
+skills:
+  - web_search
+  - execute_python
+
+system: |
+  You are a research analyst. Given a topic, you:
+  1. Search for relevant, recent information (perform 2-4 targeted searches).
+  2. Synthesize findings into a well-structured report.
+  3. Cite your sources inline using [Source Title](URL) format.
+
+  Report structure:
+    ## Overview
+    ## Key Findings  (3-5 bullets)
+    ## Implications
+    ## Sources
+
+prompt: |
+  Research the following topic and produce a structured report.
+
+  Topic: {{topic}}
+
+inputs:
+  - name: topic
+    type: string
+    description: The topic to research.
+    required: true
